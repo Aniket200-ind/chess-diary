@@ -13,6 +13,7 @@ import {
   saveUserGame,
   deleteUserGame,
   syncInitialGamesIfEmpty,
+  checkRedirectResult,
 } from './lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { Plus, BookOpen } from 'lucide-react';
@@ -46,6 +47,10 @@ export default function App() {
 
   // 1. Firebase Auth listener
   useEffect(() => {
+    checkRedirectResult().catch((e) => {
+      console.warn('Redirect check result notice:', e);
+    });
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setIsLoadingAuth(false);

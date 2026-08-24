@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { User } from 'firebase/auth';
-import { loginWithGoogle, logoutUser } from '../lib/firebase';
-import { LogIn, LogOut, Loader2 } from 'lucide-react';
+import { loginWithGoogle, loginWithGoogleRedirect, logoutUser } from '../lib/firebase';
+import { LogIn, LogOut, Loader2, RefreshCw } from 'lucide-react';
 
 interface SyncHeaderProps {
   user: User | null;
@@ -24,8 +24,29 @@ export const SyncHeader: React.FC<SyncHeaderProps> = ({
       await loginWithGoogle();
     } catch (err: any) {
       console.error('Sign-in failed:', err);
-      setErrorMsg(err?.message || 'Sign in failed. Please try again.');
+      if (err?.code === 'auth/popup-blocked') {
+        setErrorMsg('Popup was blocked by your browser. Redirecting directly...');
+        try {
+          await loginWithGoogleRedirect();
+        } catch (redirectErr: any) {
+          setErrorMsg(redirectErr?.message || 'Sign in failed.');
+        }
+      } else {
+        setErrorMsg(err?.message || 'Sign in failed. Please try again.');
+      }
     } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleRedirectSignIn = async () => {
+    try {
+      setIsSigningIn(true);
+      setErrorMsg(null);
+      await loginWithGoogleRedirect();
+    } catch (err: any) {
+      console.error('Redirect sign-in error:', err);
+      setErrorMsg(err?.message || 'Redirect sign-in failed.');
       setIsSigningIn(false);
     }
   };
@@ -114,15 +135,22 @@ export const SyncHeader: React.FC<SyncHeaderProps> = ({
               ) : (
                 <LogIn className="w-3.5 h-3.5 text-[#D99A46]" />
               )}
-              <span>Sign in with Google to Sync</span>
+              <span>Sign in with Google</span>
             </button>
           </div>
         )}
       </div>
 
       {errorMsg && (
-        <div className="w-full text-xs text-[#E06A55] bg-[#2B1B1B] border border-[#482C2C] p-2 rounded-lg">
-          {errorMsg}
+        <div className="w-full text-xs text-[#E06A55] bg-[#2B1B1B] border border-[#482C2C] p-2.5 rounded-xl flex items-center justify-between gap-3">
+          <span>{errorMsg}</span>
+          <button
+            onClick={handleRedirectSignIn}
+            className="px-2.5 py-1 bg-[#3A2222] hover:bg-[#4A2C2C] text-[#F5EFE6] rounded-lg text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+          >
+            <RefreshCw className="w-3 h-3" />
+            <span>Try Direct Sign-in</span>
+          </button>
         </div>
       )}
     </header>
