@@ -1,0 +1,130 @@
+import React, { useState } from 'react';
+import { User } from 'firebase/auth';
+import { loginWithGoogle, logoutUser } from '../lib/firebase';
+import { LogIn, LogOut, Loader2 } from 'lucide-react';
+
+interface SyncHeaderProps {
+  user: User | null;
+  isLoadingAuth: boolean;
+  isSyncing: boolean;
+}
+
+export const SyncHeader: React.FC<SyncHeaderProps> = ({
+  user,
+  isLoadingAuth,
+  isSyncing,
+}) => {
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleSignIn = async () => {
+    try {
+      setIsSigningIn(true);
+      setErrorMsg(null);
+      await loginWithGoogle();
+    } catch (err: any) {
+      console.error('Sign-in failed:', err);
+      setErrorMsg(err?.message || 'Sign in failed. Please try again.');
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await logoutUser();
+    } catch (err) {
+      console.error('Sign-out failed:', err);
+    }
+  };
+
+  return (
+    <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#26211C]/80">
+      {/* Title */}
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-xl bg-[#2A231B] border border-[#D99A46]/40 flex items-center justify-center text-[#D99A46] font-mono font-bold text-base shadow">
+          ♟️
+        </div>
+        <div>
+          <h1 className="text-base sm:text-lg font-serif-heading text-[#F5EFE6] tracking-tight flex items-center gap-2">
+            <span>Chess Self-Analysis Journal</span>
+          </h1>
+        </div>
+      </div>
+
+      {/* Cloud & Account Actions */}
+      <div className="flex items-center gap-2.5 self-end sm:self-auto">
+        {isLoadingAuth ? (
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#181512] border border-[#26211C] text-xs font-mono text-[#8E877E]">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#D99A46]" />
+            <span>Connecting...</span>
+          </div>
+        ) : user ? (
+          <div className="flex items-center gap-2.5">
+            {/* Sync indicator */}
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#18231C] border border-[#2C483D] text-[11px] font-mono text-[#58B69B]"
+              title="Real-time cloud database connected"
+            >
+              {isSyncing ? (
+                <Loader2 className="w-3 h-3 animate-spin text-[#58B69B]" />
+              ) : (
+                <span className="w-2 h-2 rounded-full bg-[#58B69B] animate-pulse" />
+              )}
+              <span>Cloud Synced</span>
+            </div>
+
+            {/* User info */}
+            <div className="flex items-center gap-2 bg-[#181512] border border-[#26211C] px-2.5 py-1 rounded-xl">
+              {user.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.displayName || 'User'}
+                  className="w-5 h-5 rounded-full border border-[#D99A46]/50"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="w-5 h-5 rounded-full bg-[#D99A46] text-[#13110E] text-xs flex items-center justify-center font-bold">
+                  {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
+                </div>
+              )}
+              <span className="text-xs font-medium text-[#F5EFE6] max-w-[110px] sm:max-w-[160px] truncate">
+                {user.displayName || user.email?.split('@')[0] || 'My Journal'}
+              </span>
+
+              <button
+                onClick={handleSignOut}
+                className="p-1 text-[#8E877E] hover:text-[#E06A55] transition-colors cursor-pointer"
+                title="Sign Out"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleSignIn}
+              disabled={isSigningIn}
+              className="px-3.5 py-1.5 rounded-xl bg-[#221D18] hover:bg-[#2C251F] border border-[#D99A46]/40 hover:border-[#D99A46] text-[#F5EFE6] text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-sm"
+              title="Sign in with Google to access your games on phone and laptop"
+            >
+              {isSigningIn ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#D99A46]" />
+              ) : (
+                <LogIn className="w-3.5 h-3.5 text-[#D99A46]" />
+              )}
+              <span>Sign in with Google to Sync</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {errorMsg && (
+        <div className="w-full text-xs text-[#E06A55] bg-[#2B1B1B] border border-[#482C2C] p-2 rounded-lg">
+          {errorMsg}
+        </div>
+      )}
+    </header>
+  );
+};

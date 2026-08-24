@@ -1,0 +1,6 @@
+{
+  "name": "Chess Self-Analysis Journal",
+  "description": "A private, dark-themed chess game journal and self-analysis tracker with CCT checks, mistake breakdown, interactive board, and game insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

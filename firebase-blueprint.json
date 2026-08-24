@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Information about a user",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["email"]
+    },
+    "GameEntry": {
+      "title": "Chess Game Entry",
+      "description": "Detailed chess self-analysis record",
+      "type": "object",
+      "properties": {
+        "gameNumber": { "type": "number" },
+        "date": { "type": "string" },
+        "gameUrl": { "type": "string" },
+        "opponentRating": { "type": "number" },
+        "userRating": { "type": "number" },
+        "color": { "type": "string", "enum": ["white", "black"] },
+        "result": { "type": "string", "enum": ["win", "loss", "draw"] },
+        "accuracy": { "type": "number" },
+        "timeControl": { "type": "string" },
+        "opening": { "type": "string" },
+        "mistakeCounts": { "type": "object" },
+        "whatIDidWell": { "type": "string" },
+        "biggestMistake": { "type": "string" },
+        "whyReason": { "type": "string" },
+        "criticalMoment": { "type": "string" },
+        "lesson": { "type": "string" },
+        "nextGameAction": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["gameNumber", "date", "color", "result", "accuracy"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile document"
+    },
+    "/users/{userId}/games/{gameId}": {
+      "schema": "GameEntry",
+      "description": "User's analyzed chess games"
+    }
+  }
+}
