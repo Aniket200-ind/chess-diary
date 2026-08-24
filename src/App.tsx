@@ -178,6 +178,7 @@ export default function App() {
           user={user}
           isLoadingAuth={isLoadingAuth}
           isSyncing={isSyncing}
+          onUserUpdate={setUser}
         />
 
         {/* Top Summary Banner */}

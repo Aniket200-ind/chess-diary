@@ -7,12 +7,14 @@ interface SyncHeaderProps {
   user: User | null;
   isLoadingAuth: boolean;
   isSyncing: boolean;
+  onUserUpdate?: (user: User | null) => void;
 }
 
 export const SyncHeader: React.FC<SyncHeaderProps> = ({
   user,
   isLoadingAuth,
   isSyncing,
+  onUserUpdate,
 }) => {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -21,7 +23,10 @@ export const SyncHeader: React.FC<SyncHeaderProps> = ({
     try {
       setIsSigningIn(true);
       setErrorMsg(null);
-      await loginWithGoogle();
+      const signedInUser = await loginWithGoogle();
+      if (signedInUser && onUserUpdate) {
+        onUserUpdate(signedInUser);
+      }
     } catch (err: any) {
       console.error('Sign-in failed:', err);
       if (err?.code === 'auth/popup-blocked') {

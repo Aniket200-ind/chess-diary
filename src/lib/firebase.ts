@@ -73,7 +73,8 @@ export const checkRedirectResult = async () => {
 // Auth helper functions
 export const loginWithGoogle = async () => {
   try {
-    // Try popup first
+    // Explicitly set persistence before signing in
+    await setPersistence(auth, browserLocalPersistence);
     const result = await signInWithPopup(auth, googleProvider);
     return result.user;
   } catch (error: any) {
@@ -94,6 +95,7 @@ export const loginWithGoogle = async () => {
 
 export const loginWithGoogleRedirect = async () => {
   try {
+    await setPersistence(auth, browserLocalPersistence);
     await signInWithRedirect(auth, googleProvider);
   } catch (error) {
     console.error('Google redirect sign-in error:', error);
