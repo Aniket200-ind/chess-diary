@@ -70,21 +70,34 @@ export const checkRedirectResult = async () => {
   return null;
 };
 
+// Subscribe directly to Auth state changes using onAuthStateChanged
+export const subscribeToAuth = (
+  onUserChanged: (user: User | null) => void,
+  onError?: (error: Error) => void
+) => {
+  return onAuthStateChanged(
+    auth,
+    (user) => {
+      onUserChanged(user);
+    },
+    (error) => {
+      console.error('Firebase onAuthStateChanged error:', error);
+      if (onError) onError(error);
+    }
+  );
+};
+
 // Auth helper functions
 export const loginWithGoogle = async () => {
   try {
-    // Explicitly set persistence before signing in
-    await setPersistence(auth, browserLocalPersistence);
     const result = await signInWithPopup(auth, googleProvider);
     return result.user;
   } catch (error: any) {
-    console.warn('Popup sign-in failed/blocked, falling back to redirect:', error);
-    // If popup is blocked or closed/cancelled, try redirect
+    console.warn('Popup sign-in notice:', error);
+    // If popup is blocked or cancelled, try redirect
     if (
       error?.code === 'auth/popup-blocked' ||
-      error?.code === 'auth/popup-closed-by-user' ||
-      error?.code === 'auth/cancelled-popup-request' ||
-      error?.message?.includes('popup')
+      error?.code === 'auth/cancelled-popup-request'
     ) {
       await signInWithRedirect(auth, googleProvider);
       return null;

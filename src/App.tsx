@@ -14,8 +14,9 @@ import {
   deleteUserGame,
   syncInitialGamesIfEmpty,
   checkRedirectResult,
+  subscribeToAuth,
 } from './lib/firebase';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { User } from 'firebase/auth';
 import { Plus, BookOpen } from 'lucide-react';
 
 const STORAGE_KEY = 'chess_self_analysis_games_v2';
@@ -45,16 +46,31 @@ export default function App() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingGame, setEditingGame] = useState<GameEntry | null>(null);
 
-  // 1. Firebase Auth listener
+  // 1. Firebase onAuthStateChanged listener
   useEffect(() => {
-    checkRedirectResult().catch((e) => {
-      console.warn('Redirect check result notice:', e);
-    });
+    // Check if user returned from mobile redirect flow
+    checkRedirectResult()
+      .then((redirectUser) => {
+        if (redirectUser) {
+          setUser(redirectUser);
+        }
+      })
+      .catch((e) => {
+        console.warn('Redirect check result notice:', e);
+      });
 
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setIsLoadingAuth(false);
-    });
+    // Real-time auth state subscription
+    const unsubscribe = subscribeToAuth(
+      (currentUser) => {
+        setUser(currentUser);
+        setIsLoadingAuth(false);
+      },
+      (err) => {
+        console.error('Auth state error:', err);
+        setIsLoadingAuth(false);
+      }
+    );
+
     return () => unsubscribe();
   }, []);
 
