@@ -10,6 +10,23 @@ interface SummaryCardsProps {
 export const SummaryCards: React.FC<SummaryCardsProps> = ({ games }) => {
   const summary = calculateSummary(games);
 
+  // Helper to accurately calculate total instances of each pattern across all games
+  const calculatePatternTotal = (
+    key: keyof typeof summary.mistakeTotals,
+    textKeywords: string[] = []
+  ): number => {
+    return games.reduce((sum, g) => {
+      const explicitCount = g.mistakeCounts?.[key];
+      if (typeof explicitCount === 'number' && explicitCount > 0) {
+        return sum + explicitCount;
+      }
+      // If explicit counter is 0 or unassigned, check text and tags as fallback (1 count)
+      const textCorpus = `${g.biggestMistake || ''} ${g.criticalMoment || ''} ${(g.tags || []).join(' ')}`.toLowerCase();
+      const hasMatch = textKeywords.some((kw) => textCorpus.includes(kw.toLowerCase()));
+      return sum + (hasMatch ? 1 : 0);
+    }, 0);
+  };
+
   // Compute pattern cards with background colors, borders, badges and icons
   const patterns = [
     {
@@ -22,12 +39,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ games }) => {
       badgeBg: 'bg-[#3D2F1D]',
       textColor: 'text-[#E6A756]',
       accentColor: 'text-[#D99A46]',
-      count: games.filter(
-        (g) =>
-          (g.mistakeCounts?.tunnelVision || 0) > 0 ||
-          (g.biggestMistake || '').toLowerCase().includes('tunnel vision') ||
-          (g.tags || []).some((t) => t.toLowerCase().includes('tunnel vision'))
-      ).length,
+      count: calculatePatternTotal('tunnelVision', ['tunnel vision']),
     },
     {
       id: 'misses',
@@ -39,12 +51,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ games }) => {
       badgeBg: 'bg-[#3E2718]',
       textColor: 'text-[#E89246]',
       accentColor: 'text-[#D98236]',
-      count: games.filter(
-        (g) =>
-          (g.mistakeCounts?.misses || 0) > 0 ||
-          (g.criticalMoment || '').toLowerCase().includes('miss') ||
-          (g.biggestMistake || '').toLowerCase().includes('miss')
-      ).length,
+      count: calculatePatternTotal('misses', ['miss']),
     },
     {
       id: 'badOpeningDecisions',
@@ -56,12 +63,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ games }) => {
       badgeBg: 'bg-[#1D3240]',
       textColor: 'text-[#7BB2DF]',
       accentColor: 'text-[#5B8FB9]',
-      count: games.filter(
-        (g) =>
-          (g.mistakeCounts?.badOpeningDecisions || 0) > 0 ||
-          (g.biggestMistake || '').toLowerCase().includes('opening') ||
-          (g.whatIDidWell || '').toLowerCase().includes('opening felt')
-      ).length,
+      count: calculatePatternTotal('badOpeningDecisions', ['opening']),
     },
     {
       id: 'blunders',
@@ -73,11 +75,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ games }) => {
       badgeBg: 'bg-[#3D1E1E]',
       textColor: 'text-[#E57E72]',
       accentColor: 'text-[#C86A5E]',
-      count: games.filter(
-        (g) =>
-          (g.mistakeCounts?.blunders || 0) > 0 ||
-          (g.biggestMistake || '').toLowerCase().includes('blunder')
-      ).length,
+      count: calculatePatternTotal('blunders', ['blunder']),
     },
     {
       id: 'poorPositionTransformation',
@@ -89,13 +87,12 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ games }) => {
       badgeBg: 'bg-[#332042]',
       textColor: 'text-[#B89FD9]',
       accentColor: 'text-[#9F86C0]',
-      count: games.filter(
-        (g) =>
-          (g.mistakeCounts?.poorPositionTransformation || 0) > 0 ||
-          (g.biggestMistake || '').toLowerCase().includes('position conversion') ||
-          (g.biggestMistake || '').toLowerCase().includes('conversion') ||
-          (g.biggestMistake || '').toLowerCase().includes('karo-kann')
-      ).length,
+      count: calculatePatternTotal('poorPositionTransformation', [
+        'position conversion',
+        'conversion',
+        'transformation',
+        'karo-kann',
+      ]),
     },
   ];
 

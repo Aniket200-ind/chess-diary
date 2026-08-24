@@ -42,55 +42,66 @@ export const GameCard: React.FC<GameCardProps> = ({ game, onEdit, onDelete }) =>
   // Identify mistake tags present in this game
   const mistakeChips = [];
 
-  const hasTunnelVision =
-    (game.mistakeCounts?.tunnelVision || 0) > 0 ||
-    (game.biggestMistake || '').toLowerCase().includes('tunnel vision');
-  if (hasTunnelVision) {
+  const tunnelVisionCount = game.mistakeCounts?.tunnelVision || 0;
+  if (
+    tunnelVisionCount > 0 ||
+    (game.biggestMistake || '').toLowerCase().includes('tunnel vision')
+  ) {
     mistakeChips.push({
-      label: 'Tunnel vision',
+      label: tunnelVisionCount > 1 ? `Tunnel vision (${tunnelVisionCount})` : 'Tunnel vision',
       style: 'bg-[#2B2215] text-[#D99A46] border border-[#48371F]',
     });
   }
 
-  const hasMiss =
-    (game.mistakeCounts?.misses || 0) > 0 ||
+  const missCount = game.mistakeCounts?.misses || 0;
+  if (
+    missCount > 0 ||
     (game.criticalMoment || '').toLowerCase().includes('miss') ||
-    (game.biggestMistake || '').toLowerCase().includes('miss');
-  if (hasMiss) {
+    (game.biggestMistake || '').toLowerCase().includes('miss')
+  ) {
     mistakeChips.push({
-      label: 'Miss',
+      label: missCount > 1 ? `Miss (${missCount})` : 'Miss',
       style: 'bg-[#2B1F15] text-[#D98236] border border-[#48301F]',
     });
   }
 
-  const hasPoorConversion =
-    (game.mistakeCounts?.poorPositionTransformation || 0) > 0 ||
+  const poorConversionCount = game.mistakeCounts?.poorPositionTransformation || 0;
+  if (
+    poorConversionCount > 0 ||
     (game.biggestMistake || '').toLowerCase().includes('position conversion') ||
     (game.biggestMistake || '').toLowerCase().includes('conversion') ||
-    (game.biggestMistake || '').toLowerCase().includes('karo-kann');
-  if (hasPoorConversion) {
+    (game.biggestMistake || '').toLowerCase().includes('karo-kann')
+  ) {
     mistakeChips.push({
-      label: 'Poor position transformation',
+      label:
+        poorConversionCount > 1
+          ? `Poor position transformation (${poorConversionCount})`
+          : 'Poor position transformation',
       style: 'bg-[#231A2B] text-[#9F86C0] border border-[#372548]',
     });
   }
 
-  const hasBlunder =
-    (game.mistakeCounts?.blunders || 0) > 0 ||
-    (game.biggestMistake || '').toLowerCase().includes('blunder');
-  if (hasBlunder) {
+  const blunderCount = game.mistakeCounts?.blunders || 0;
+  if (
+    blunderCount > 0 ||
+    (game.biggestMistake || '').toLowerCase().includes('blunder')
+  ) {
     mistakeChips.push({
-      label: 'Blunder',
+      label: blunderCount > 1 ? `Blunder (${blunderCount})` : 'Blunder',
       style: 'bg-[#2B1A1A] text-[#C86A5E] border border-[#482525]',
     });
   }
 
-  const hasBadOpening =
-    (game.mistakeCounts?.badOpeningDecisions || 0) > 0 ||
-    (game.biggestMistake || '').toLowerCase().includes('opening');
-  if (hasBadOpening) {
+  const badOpeningCount = game.mistakeCounts?.badOpeningDecisions || 0;
+  if (
+    badOpeningCount > 0 ||
+    (game.biggestMistake || '').toLowerCase().includes('opening')
+  ) {
     mistakeChips.push({
-      label: 'Bad opening decision',
+      label:
+        badOpeningCount > 1
+          ? `Bad opening decision (${badOpeningCount})`
+          : 'Bad opening decision',
       style: 'bg-[#18232B] text-[#5B8FB9] border border-[#233543]',
     });
   }

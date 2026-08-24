@@ -78,7 +78,7 @@ export const INITIAL_GAMES: GameEntry[] = [
     timeControl: '10 min',
     opening: 'Caro-Kann Defense',
     mistakeCounts: {
-      blunders: 0,
+      blunders: 2,
       misses: 0,
       tunnelVision: 1,
       poorPositionTransformation: 1,
