@@ -63,9 +63,11 @@ export const SyncHeader: React.FC<SyncHeaderProps> = ({
     <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#26211C]/80">
       {/* Title */}
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-[#2A231B] border border-[#D99A46]/40 flex items-center justify-center text-[#D99A46] font-mono font-bold text-base shadow">
-          ♟️
-        </div>
+        <img
+          src="/favicon-32x32.png"
+          alt="Chess King Logo"
+          className="w-9 h-9 rounded-xl border border-[#D99A46]/40 shadow object-cover"
+        />
         <div>
           <h1 className="text-base sm:text-lg font-serif-heading text-[#F5EFE6] tracking-tight flex items-center gap-2">
             <span>Chess Self-Analysis Journal</span>
