@@ -24,7 +24,7 @@ import {
   Firestore,
 } from 'firebase/firestore';
 import { GameEntry } from '../types';
-import firebaseConfigJson from '../../firebase-applet-config.json';
+import firebaseConfigJson from '../firebase-applet-config.json';
 
 const firebaseConfig = {
   apiKey: firebaseConfigJson.apiKey,
