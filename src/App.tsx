@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { GameEntry } from './types';
 import { INITIAL_GAMES } from './data/initialGames';
-import { formatFullDateHeading } from './utils/chessUtils';
+import { formatFullDateHeading, getTodayDateString, isTodayDate } from './utils/chessUtils';
 import { SummaryCards } from './components/SummaryCards';
 import { GameCard } from './components/GameCard';
 import { AddGameModal } from './components/AddGameModal';
@@ -39,8 +39,8 @@ export default function App() {
     return INITIAL_GAMES;
   });
 
-  // Default to the latest recorded date ("2026-08-24") if present, else null
-  const [selectedDate, setSelectedDate] = useState<string | null>('2026-08-24');
+  // Automatically default to the current day/date of today
+  const [selectedDate, setSelectedDate] = useState<string | null>(() => getTodayDateString());
 
   // Add/Edit modal state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -180,7 +180,11 @@ export default function App() {
   const nextGameNumber =
     games.length > 0 ? Math.max(...games.map((g) => g.gameNumber || 0)) + 1 : 1;
 
-  const dateHeading = selectedDate ? formatFullDateHeading(selectedDate) : 'All Recorded Games';
+  const dateHeading = selectedDate
+    ? isTodayDate(selectedDate)
+      ? `Today · ${formatFullDateHeading(selectedDate)}`
+      : formatFullDateHeading(selectedDate)
+    : 'All Recorded Games';
 
   return (
     <div className="min-h-screen bg-[#13110E] text-[#E0D8CB] font-sans selection:bg-[#D99A46] selection:text-black pb-24 relative overflow-x-hidden">
@@ -310,6 +314,7 @@ export default function App() {
         onSave={handleSaveGame}
         editingGame={editingGame}
         nextGameNumber={nextGameNumber}
+        defaultDate={selectedDate || getTodayDateString()}
       />
     </div>
   );

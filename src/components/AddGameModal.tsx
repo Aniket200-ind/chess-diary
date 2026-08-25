@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { GameEntry, MistakeCounts, PlayerColor, GameResult } from '../types';
+import { getTodayDateString } from '../utils/chessUtils';
 import {
   X,
   Plus,
@@ -13,6 +14,7 @@ interface AddGameModalProps {
   onSave: (game: GameEntry) => void;
   editingGame: GameEntry | null;
   nextGameNumber: number;
+  defaultDate?: string | null;
 }
 
 const COMMON_OPENINGS = [
@@ -35,9 +37,10 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
   onSave,
   editingGame,
   nextGameNumber,
+  defaultDate,
 }) => {
   const [gameNumber, setGameNumber] = useState<number>(nextGameNumber);
-  const [date, setDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState<string>(() => defaultDate || getTodayDateString());
   const [gameUrl, setGameUrl] = useState<string>('');
   const [opponentRating, setOpponentRating] = useState<number>(1000);
   const [userRating, setUserRating] = useState<number>(1050);
@@ -69,7 +72,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
   useEffect(() => {
     if (editingGame) {
       setGameNumber(editingGame.gameNumber);
-      setDate(editingGame.date || new Date().toISOString().split('T')[0]);
+      setDate(editingGame.date || defaultDate || getTodayDateString());
       setGameUrl(editingGame.gameUrl || '');
       setOpponentRating(editingGame.opponentRating || 1000);
       setUserRating(editingGame.userRating || 1000);
@@ -98,7 +101,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
     } else {
       // Clean blank state for newly logged games
       setGameNumber(nextGameNumber);
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(defaultDate || getTodayDateString());
       setGameUrl('');
       setOpponentRating(1000);
       setUserRating(1000);

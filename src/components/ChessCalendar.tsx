@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { GameEntry } from '../types';
+import { getTodayDateString, isTodayDate } from '../utils/chessUtils';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react';
 
 interface ChessCalendarProps {
@@ -13,22 +14,21 @@ export const ChessCalendar: React.FC<ChessCalendarProps> = ({
   selectedDate,
   onSelectDate,
 }) => {
-  // Determine initial year and month from selectedDate or latest game or current time
+  // Determine initial year and month from selectedDate or current local date
   const getInitialYearMonth = () => {
     if (selectedDate && selectedDate.includes('-')) {
       const [y, m] = selectedDate.split('-');
       return { year: parseInt(y, 10), month: parseInt(m, 10) - 1 };
     }
-    if (games.length > 0 && games[0].date && games[0].date.includes('-')) {
-      const [y, m] = games[0].date.split('-');
-      return { year: parseInt(y, 10), month: parseInt(m, 10) - 1 };
-    }
-    return { year: 2026, month: 7 }; // August 2026
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() };
   };
 
   const initial = getInitialYearMonth();
   const [currentYear, setCurrentYear] = useState<number>(initial.year);
   const [currentMonth, setCurrentMonth] = useState<number>(initial.month); // 0-indexed
+
+  const todayStr = useMemo(() => getTodayDateString(), []);
 
   const monthNames = [
     'January',
@@ -61,6 +61,13 @@ export const ChessCalendar: React.FC<ChessCalendarProps> = ({
     } else {
       setCurrentMonth((m) => m + 1);
     }
+  };
+
+  const handleJumpToToday = () => {
+    const now = new Date();
+    setCurrentYear(now.getFullYear());
+    setCurrentMonth(now.getMonth());
+    onSelectDate(todayStr);
   };
 
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
@@ -136,6 +143,13 @@ export const ChessCalendar: React.FC<ChessCalendarProps> = ({
             <span className="tracking-wide">
               {monthNames[currentMonth]} {currentYear}
             </span>
+            <button
+              onClick={handleJumpToToday}
+              className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-[#2A2219] text-[#D99A46] hover:bg-[#342A1E] border border-[#3E3020] transition-colors ml-1 cursor-pointer"
+              title="Jump to Today"
+            >
+              Today
+            </button>
           </div>
 
           <button
@@ -171,6 +185,7 @@ export const ChessCalendar: React.FC<ChessCalendarProps> = ({
             const dayGames = gamesByDateMap[dateStr] || [];
             const hasGames = dayGames.length > 0;
             const isSelected = selectedDate === dateStr;
+            const isToday = todayStr === dateStr;
 
             return (
               <div key={dateStr} className="flex items-center justify-center">
@@ -186,16 +201,18 @@ export const ChessCalendar: React.FC<ChessCalendarProps> = ({
                   className={`w-9 h-9 sm:w-9 sm:h-9 rounded-xl flex flex-col items-center justify-center transition-all relative cursor-pointer ${
                     isSelected
                       ? 'border-2 border-[#D99A46] bg-[#2A2219] text-[#E6A756] font-bold shadow-[0_0_10px_rgba(217,154,70,0.2)]'
+                      : isToday
+                      ? 'ring-1 ring-[#D99A46]/70 bg-[#221B13] text-[#F5EFE6] font-semibold hover:bg-[#2A2219]'
                       : hasGames
                       ? 'text-[#F5EFE6] hover:bg-[#26201A] font-semibold'
                       : 'text-[#8E877E] hover:text-[#E0D8CB] hover:bg-[#221D18]'
                   }`}
-                  title={`${dateStr}: ${hasGames ? `${dayGames.length} game(s)` : 'No games'}`}
+                  title={`${dateStr}${isToday ? ' (Today)' : ''}: ${hasGames ? `${dayGames.length} game(s)` : 'No games'}`}
                 >
                   <span className="text-xs font-mono leading-none">{day}</span>
 
-                  {/* Indicator green dots */}
-                  {hasGames && (
+                  {/* Indicator dots: green for logged games, amber dot for empty today */}
+                  {hasGames ? (
                     <div className="flex items-center justify-center gap-0.5 mt-1">
                       {Array.from({ length: Math.min(dayGames.length, 3) }).map((_, dotIdx) => (
                         <span
@@ -204,7 +221,9 @@ export const ChessCalendar: React.FC<ChessCalendarProps> = ({
                         />
                       ))}
                     </div>
-                  )}
+                  ) : isToday ? (
+                    <span className="w-1 h-1 rounded-full bg-[#D99A46] mt-1" />
+                  ) : null}
                 </button>
               </div>
             );
