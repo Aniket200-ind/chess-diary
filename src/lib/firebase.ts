@@ -26,9 +26,22 @@ import {
 import { GameEntry } from '../types';
 import firebaseConfigJson from '../firebase-applet-config.json';
 
+// Resolve authDomain: use window.location.host on Vercel deployment with /__/auth rewrites
+const getAuthDomain = () => {
+  if (typeof window !== 'undefined' && window.location.host) {
+    if (
+      window.location.hostname.includes('vercel.app') ||
+      window.location.hostname.includes('chess-selfanalysis')
+    ) {
+      return window.location.host;
+    }
+  }
+  return firebaseConfigJson.authDomain || 'chess-selfanalysis-journal.vercel.app';
+};
+
 const firebaseConfig = {
   apiKey: firebaseConfigJson.apiKey,
-  authDomain: firebaseConfigJson.authDomain,
+  authDomain: getAuthDomain(),
   projectId: firebaseConfigJson.projectId,
   storageBucket: firebaseConfigJson.storageBucket,
   messagingSenderId: firebaseConfigJson.messagingSenderId,
@@ -56,18 +69,21 @@ export const db: Firestore = firebaseConfigJson.firestoreDatabaseId
   ? getFirestore(app, firebaseConfigJson.firestoreDatabaseId)
   : getFirestore(app);
 
-// Check for redirect result on load
-export const checkRedirectResult = async () => {
+// Check for redirect result on load safely
+export const checkRedirectResult = async (): Promise<User | null> => {
   try {
     const result = await getRedirectResult(auth);
-    if (result) {
+    if (result && result.user) {
       return result.user;
     }
-  } catch (error) {
-    console.error('Redirect sign-in error:', error);
-    throw error;
+    return null;
+  } catch (error: any) {
+    // Avoid rejections locking auth lifecycle on initial load if no redirect was pending
+    if (error?.code !== 'auth/null-user') {
+      console.warn('getRedirectResult notice:', error?.message || error);
+    }
+    return null;
   }
-  return null;
 };
 
 // Subscribe directly to Auth state changes using onAuthStateChanged
@@ -88,18 +104,17 @@ export const subscribeToAuth = (
 };
 
 // Auth helper functions
-export const loginWithGoogle = async () => {
+export const loginWithGoogle = async (): Promise<User | null> => {
   try {
     const result = await signInWithPopup(auth, googleProvider);
     return result.user;
   } catch (error: any) {
-    console.warn('Popup sign-in notice:', error);
-    // If popup is blocked or cancelled, try redirect
+    console.warn('Popup sign-in notice:', error?.code || error?.message);
+    // If popup was intentionally closed by user, don't crash or trigger redirect
     if (
-      error?.code === 'auth/popup-blocked' ||
+      error?.code === 'auth/popup-closed-by-user' ||
       error?.code === 'auth/cancelled-popup-request'
     ) {
-      await signInWithRedirect(auth, googleProvider);
       return null;
     }
     throw error;

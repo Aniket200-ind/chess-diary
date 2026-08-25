@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/__/auth/(.*)",
+      "destination": "https://upbeat-nectar-429308-d3.firebaseapp.com/__/auth/$1"
+    }
+  ]
+}

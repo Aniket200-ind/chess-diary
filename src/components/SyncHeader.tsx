@@ -30,12 +30,7 @@ export const SyncHeader: React.FC<SyncHeaderProps> = ({
     } catch (err: any) {
       console.error('Sign-in failed:', err);
       if (err?.code === 'auth/popup-blocked') {
-        setErrorMsg('Popup was blocked by your browser. Redirecting directly...');
-        try {
-          await loginWithGoogleRedirect();
-        } catch (redirectErr: any) {
-          setErrorMsg(redirectErr?.message || 'Sign in failed.');
-        }
+        setErrorMsg('Popup was blocked by your browser. Click "Direct Sign-in" below to sign in via full redirect.');
       } else if (
         err?.code === 'auth/unauthorized-domain' ||
         err?.message?.includes('unauthorized domain') ||
