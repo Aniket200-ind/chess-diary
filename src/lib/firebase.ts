@@ -26,22 +26,9 @@ import {
 import { GameEntry } from '../types';
 import firebaseConfigJson from '../firebase-applet-config.json';
 
-// Resolve authDomain: use window.location.host on Vercel deployment with /__/auth rewrites
-const getAuthDomain = () => {
-  if (typeof window !== 'undefined' && window.location.host) {
-    if (
-      window.location.hostname.includes('vercel.app') ||
-      window.location.hostname.includes('chess-selfanalysis')
-    ) {
-      return window.location.host;
-    }
-  }
-  return firebaseConfigJson.authDomain || 'chess-selfanalysis-journal.vercel.app';
-};
-
 const firebaseConfig = {
   apiKey: firebaseConfigJson.apiKey,
-  authDomain: getAuthDomain(),
+  authDomain: firebaseConfigJson.authDomain,
   projectId: firebaseConfigJson.projectId,
   storageBucket: firebaseConfigJson.storageBucket,
   messagingSenderId: firebaseConfigJson.messagingSenderId,
